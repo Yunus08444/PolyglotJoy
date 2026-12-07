@@ -143,7 +143,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     height: 100,
                     width: 100,
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
+                      color: Colors.white.withValues(alpha: 0.2),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
@@ -168,7 +168,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   'Начните учить языки бесплатно',
                   style: TextStyle(
                     fontSize: 16,
-                    color: Colors.white.withOpacity(0.9),
+                    color: Colors.white.withValues(alpha: 0.9),
                   ),
                 ),
                 const SizedBox(height: 40),

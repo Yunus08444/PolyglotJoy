@@ -29,6 +29,7 @@ pip install -r requirements.txt
 
 ```bash
 python manage.py migrate
+python manage.py load_lessons   # уроки для упражнений из users/lesson_content.py
 ```
 
 5. Создать суперпользователя (опционально):

@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
-from .models import UserStats, UserProfile, Lesson, UserLessonCompletion
+
+from .models import Lesson, UserLessonCompletion, UserProfile, UserStats
 
 User = get_user_model()
 
@@ -24,6 +25,7 @@ class UserSerializer(serializers.ModelSerializer):
         return None
 
 class UserRegisterSerializer(serializers.ModelSerializer):
+    email = serializers.EmailField()
     password = serializers.CharField(write_only=True, min_length=8)
 
     class Meta:

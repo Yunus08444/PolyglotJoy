@@ -53,7 +53,7 @@ class ApiClient {
         onError: (error, handler) async {
           final req = error.requestOptions;
           final status = error.response?.statusCode;
-          debugPrint('❌ API Error: ${status} ${req.path}');
+          debugPrint('❌ API Error: $status ${req.path}');
           debugPrint('   Error: ${error.message}');
 
           // Do not attempt to refresh token for refresh endpoint itself

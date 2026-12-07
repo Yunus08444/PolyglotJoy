@@ -116,7 +116,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
       );
       await authProvider.tryAutoLogin();
 
-      if (context.mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Имя успешно обновлено!'),
@@ -125,13 +125,13 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
         );
       }
     } catch (e) {
-      if (context.mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Ошибка: $e'), backgroundColor: Colors.red),
         );
       }
     } finally {
-      setState(() => _isUpdating = false);
+      if (mounted) setState(() => _isUpdating = false);
     }
   }
 
@@ -142,7 +142,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
       await _authService.updatePreferences(currentLanguage: language);
       setState(() => _currentLanguage = language);
 
-      if (context.mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Язык сохранен!'),
@@ -151,13 +151,13 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
         );
       }
     } catch (e) {
-      if (context.mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Ошибка: $e'), backgroundColor: Colors.red),
         );
       }
     } finally {
-      setState(() => _isUpdating = false);
+      if (mounted) setState(() => _isUpdating = false);
     }
   }
 
@@ -168,7 +168,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
       await _authService.updatePreferences(level: level);
       setState(() => _level = level);
 
-      if (context.mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Уровень сохранен!'),
@@ -177,13 +177,13 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
         );
       }
     } catch (e) {
-      if (context.mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Ошибка: $e'), backgroundColor: Colors.red),
         );
       }
     } finally {
-      setState(() => _isUpdating = false);
+      if (mounted) setState(() => _isUpdating = false);
     }
   }
 
@@ -194,7 +194,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
         imageQuality: 85,
       );
 
-      if (pickedFile == null) return;
+      if (pickedFile == null || !mounted) return;
 
       setState(() => _isUpdating = true);
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
@@ -209,7 +209,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
 
         debugPrint('✅ User after refresh: ${authProvider.user?.photoUrl}');
 
-        if (context.mounted) {
+        if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Фото загружено успешно!'),
@@ -220,7 +220,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
         }
       } catch (e) {
         debugPrint('❌ Upload error: $e');
-        if (context.mounted) {
+        if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Ошибка загрузки фото: $e'),
@@ -229,9 +229,10 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
           );
         }
       } finally {
-        setState(() => _isUpdating = false);
+        if (mounted) setState(() => _isUpdating = false);
       }
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Ошибка выбора фото: $e'),
@@ -431,7 +432,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: achieved ? color.withOpacity(0.1) : Colors.grey.withOpacity(0.1),
+        color: achieved ? color.withValues(alpha: 0.1) : Colors.grey.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -578,7 +579,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                                     ),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: Colors.black.withOpacity(0.2),
+                                        color: Colors.black.withValues(alpha: 0.2),
                                         blurRadius: 10,
                                         offset: const Offset(0, 4),
                                       ),
@@ -668,7 +669,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                               user.email,
                               style: TextStyle(
                                 fontSize: 14,
-                                color: Colors.white.withOpacity(0.85),
+                                color: Colors.white.withValues(alpha: 0.85),
                               ),
                             ),
                             const SizedBox(height: 16),
@@ -678,7 +679,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.2),
+                                color: Colors.white.withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: Text(
@@ -731,7 +732,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                             borderRadius: BorderRadius.circular(20),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.05),
+                                color: Colors.black.withValues(alpha: 0.05),
                                 blurRadius: 10,
                                 offset: const Offset(0, 2),
                               ),
@@ -789,7 +790,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                             borderRadius: BorderRadius.circular(20),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.05),
+                                color: Colors.black.withValues(alpha: 0.05),
                                 blurRadius: 10,
                                 offset: const Offset(0, 2),
                               ),
@@ -840,7 +841,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                             borderRadius: BorderRadius.circular(20),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.05),
+                                color: Colors.black.withValues(alpha: 0.05),
                                 blurRadius: 10,
                                 offset: const Offset(0, 2),
                               ),
@@ -850,7 +851,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                             leading: Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: Colors.red.withOpacity(0.1),
+                                color: Colors.red.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: const Icon(
@@ -901,7 +902,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.03),
+              color: Colors.black.withValues(alpha: 0.03),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -936,7 +937,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
       leading: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.1),
+          color: color.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Icon(icon, color: color),

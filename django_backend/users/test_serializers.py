@@ -1,5 +1,7 @@
 from rest_framework import serializers
+
 from .models import LanguageTest, Question
+
 
 class QuestionSerializer(serializers.ModelSerializer):
     class Meta:
