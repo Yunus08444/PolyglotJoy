@@ -28,7 +28,6 @@ class ResultPage extends StatelessWidget {
           final total = tests.currentQuestions.length;
           final correct = tests.correctAnswers;
           final percentage = total > 0 ? correct / total : 0.0;
-          final percentValue = (percentage * 100).toInt();
 
           // Определение статуса и сообщения
           String title;
@@ -73,12 +72,12 @@ class ResultPage extends StatelessWidget {
                         gradient: LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [mainColor.withOpacity(0.1), Colors.white],
+                          colors: [mainColor.withValues(alpha: 0.1), Colors.white],
                         ),
                         borderRadius: BorderRadius.circular(32),
                         boxShadow: [
                           BoxShadow(
-                            color: mainColor.withOpacity(0.1),
+                            color: mainColor.withValues(alpha: 0.1),
                             blurRadius: 20,
                             offset: const Offset(0, 8),
                           ),
@@ -96,13 +95,13 @@ class ResultPage extends StatelessWidget {
                                 gradient: LinearGradient(
                                   colors: [
                                     mainColor,
-                                    mainColor.withOpacity(0.7),
+                                    mainColor.withValues(alpha: 0.7),
                                   ],
                                 ),
                                 shape: BoxShape.circle,
                                 boxShadow: [
                                   BoxShadow(
-                                    color: mainColor.withOpacity(0.3),
+                                    color: mainColor.withValues(alpha: 0.3),
                                     blurRadius: 12,
                                     offset: const Offset(0, 4),
                                   ),
@@ -147,7 +146,7 @@ class ResultPage extends StatelessWidget {
                     tween: Tween<double>(begin: 0, end: percentage),
                     curve: Curves.easeOutCubic,
                     builder: (context, value, child) {
-                      return Container(
+                      return SizedBox(
                         width: 180,
                         height: 180,
                         child: Stack(
@@ -202,7 +201,7 @@ class ResultPage extends StatelessWidget {
                       borderRadius: BorderRadius.circular(24),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.03),
+                          color: Colors.black.withValues(alpha: 0.03),
                           blurRadius: 12,
                           offset: const Offset(0, 4),
                         ),
@@ -305,7 +304,7 @@ class ResultPage extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: [
                         BoxShadow(
-                          color: mainColor.withOpacity(0.3),
+                          color: mainColor.withValues(alpha: 0.3),
                           blurRadius: 12,
                           offset: const Offset(0, 4),
                         ),

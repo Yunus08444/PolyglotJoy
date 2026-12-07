@@ -71,7 +71,6 @@ class _PolyglotJoyAppState extends State<PolyglotJoyApp> {
         secondary: Color(0xFF8B5CF6),
         tertiary: Color(0xFFEC4899),
         surface: Colors.white,
-        background: Color(0xFFF5F7FB),
       ),
       scaffoldBackgroundColor: const Color(0xFFF5F7FB),
       appBarTheme: const AppBarTheme(
@@ -120,7 +119,6 @@ class _PolyglotJoyAppState extends State<PolyglotJoyApp> {
         secondary: Color(0xFFA78BFA),
         tertiary: Color(0xFFF472B6),
         surface: Color(0xFF1E1E2E),
-        background: Color(0xFF0F0F1A),
       ),
       scaffoldBackgroundColor: const Color(0xFF0F0F1A),
       appBarTheme: const AppBarTheme(
@@ -184,7 +182,7 @@ class HomePage extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.2),
+                        color: Colors.white.withValues(alpha: 0.2),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
@@ -210,7 +208,7 @@ class HomePage extends StatelessWidget {
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.2),
+                        color: Colors.white.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(30),
                       ),
                       child: const Text(
@@ -230,7 +228,7 @@ class HomePage extends StatelessWidget {
                   borderRadius: BorderRadius.circular(32),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
+                      color: Colors.black.withValues(alpha: 0.1),
                       blurRadius: 20,
                       offset: const Offset(0, -4),
                     ),
@@ -518,7 +516,7 @@ class _SettingsPageState extends State<SettingsPage> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.02),
+            color: Colors.black.withValues(alpha: 0.02),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -528,7 +526,7 @@ class _SettingsPageState extends State<SettingsPage> {
         leading: Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: (iconColor ?? Theme.of(context).primaryColor).withOpacity(
+            color: (iconColor ?? Theme.of(context).primaryColor).withValues(alpha: 
               0.1,
             ),
             borderRadius: BorderRadius.circular(14),
@@ -547,7 +545,7 @@ class _SettingsPageState extends State<SettingsPage> {
           subtitle,
           style: TextStyle(
             fontSize: 13,
-            color: textColor?.withOpacity(0.7) ?? Colors.grey[600],
+            color: textColor?.withValues(alpha: 0.7) ?? Colors.grey[600],
           ),
         ),
         trailing: Icon(
@@ -573,7 +571,7 @@ class _SettingsPageState extends State<SettingsPage> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.02),
+            color: Colors.black.withValues(alpha: 0.02),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -589,12 +587,12 @@ class _SettingsPageState extends State<SettingsPage> {
         secondary: Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: Theme.of(context).primaryColor.withOpacity(0.1),
+            color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(14),
           ),
           child: Icon(icon, size: 22, color: Theme.of(context).primaryColor),
         ),
-        activeColor: Theme.of(context).primaryColor,
+        activeThumbColor: Theme.of(context).primaryColor,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         onChanged: onChanged,
       ),
@@ -948,7 +946,7 @@ class _SettingsPageState extends State<SettingsPage> {
               });
               await _saveSettings();
               widget.onThemeChanged(_themeMode);
-              if (mounted) Navigator.pop(context);
+              if (context.mounted) Navigator.pop(context);
             },
             child: const Text('Сбросить', style: TextStyle(color: Colors.red)),
           ),
@@ -990,11 +988,11 @@ class LessonDetailPage extends StatelessWidget {
             leading: Container(
               margin: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.95),
+                color: Colors.white.withValues(alpha: 0.95),
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
+                    color: Colors.black.withValues(alpha: 0.1),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),
@@ -1045,7 +1043,7 @@ class LessonDetailPage extends StatelessWidget {
                       height: 250,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.white.withOpacity(0.08),
+                        color: Colors.white.withValues(alpha: 0.08),
                       ),
                     ),
                   ),
@@ -1057,7 +1055,7 @@ class LessonDetailPage extends StatelessWidget {
                       height: 220,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.white.withOpacity(0.06),
+                        color: Colors.white.withValues(alpha: 0.06),
                       ),
                     ),
                   ),
@@ -1069,11 +1067,11 @@ class LessonDetailPage extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.all(24),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.25),
+                            color: Colors.white.withValues(alpha: 0.25),
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.15),
+                                color: Colors.black.withValues(alpha: 0.15),
                                 blurRadius: 30,
                                 spreadRadius: 5,
                               ),
@@ -1106,7 +1104,7 @@ class LessonDetailPage extends StatelessWidget {
                             vertical: 8,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.2),
+                            color: Colors.white.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(40),
                           ),
                           child: Text(
@@ -1135,7 +1133,7 @@ class LessonDetailPage extends StatelessWidget {
                 borderRadius: BorderRadius.circular(32),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.08),
+                    color: Colors.black.withValues(alpha: 0.08),
                     blurRadius: 30,
                     offset: const Offset(0, 8),
                   ),
@@ -1236,22 +1234,30 @@ class LessonDetailPage extends StatelessWidget {
   }
 
   List<Color> _getGradientColors(String title) {
-    if (title.contains('Основы'))
+    if (title.contains('Основы')) {
       return [const Color(0xFF6366F1), const Color(0xFF8B5CF6)];
-    if (title.contains('Грамматика'))
+    }
+    if (title.contains('Грамматика')) {
       return [const Color(0xFFEC4899), const Color(0xFFF43F5E)];
-    if (title.contains('Словарь'))
+    }
+    if (title.contains('Словарь')) {
       return [const Color(0xFF06B6D4), const Color(0xFF3B82F6)];
-    if (title.contains('Разговорная'))
+    }
+    if (title.contains('Разговорная')) {
       return [const Color(0xFF10B981), const Color(0xFF34D399)];
-    if (title.contains('Аудирование'))
+    }
+    if (title.contains('Аудирование')) {
       return [const Color(0xFFF59E0B), const Color(0xFFEF4444)];
-    if (title.contains('Письмо'))
+    }
+    if (title.contains('Письмо')) {
       return [const Color(0xFF8B5CF6), const Color(0xFFD946EF)];
-    if (title.contains('Чтение'))
+    }
+    if (title.contains('Чтение')) {
       return [const Color(0xFF14B8A6), const Color(0xFF2DD4BF)];
-    if (title.contains('Культура'))
+    }
+    if (title.contains('Культура')) {
       return [const Color(0xFFF97316), const Color(0xFFFBBF24)];
+    }
     return [const Color(0xFF6366F1), const Color(0xFF8B5CF6)];
   }
 
