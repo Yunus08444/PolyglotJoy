@@ -1,7 +1,11 @@
 import random
+
+from django.db.models import F
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+from .lesson_content import LESSON_EXERCISES
 from .models import (
     LanguageTest,
     Lesson,
@@ -11,9 +15,11 @@ from .models import (
     UserProfile,
     UserStats,
 )
-from .serializers import UserSerializer, UserRegisterSerializer, UserStatsSerializer, LessonSerializer
+from .serializers import LessonSerializer, UserRegisterSerializer, UserSerializer, UserStatsSerializer
 from .test_serializers import LanguageTestSerializer, QuestionSerializer
-from .lesson_content import LESSON_EXERCISES
+
+# One answer is worth a few points; a larger value means a broken or forged request
+MAX_POINTS_PER_REQUEST = 1000
 
 
 def get_rotating_lesson_exercises(*, user, lesson, limit):
@@ -102,9 +108,9 @@ class LessonCompleteView(APIView):
         )
 
         if created:
-            stats = UserStats.objects.get(user=request.user)
-            stats.completed_lessons += 1
-            stats.save()
+            stats, _ = UserStats.objects.get_or_create(user=request.user)
+            stats.completed_lessons = F('completed_lessons') + 1
+            stats.save(update_fields=['completed_lessons', 'updated_at'])
 
         return Response({'completed': True, 'lesson': LessonSerializer(lesson, context={'request': request}).data})
 
@@ -206,30 +212,28 @@ class UserStatsView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
-        print(f'\n🔍 Getting stats for user: {request.user.username}')
-        stats, created = UserStats.objects.get_or_create(user=request.user)
-        print(f'   Created: {created}')
-        print(f'   Stats object: id={stats.id}')
-        print(f'   completed_tests={stats.completed_tests}, completed_lessons={stats.completed_lessons}')
-        print(f'   total_points={stats.total_points}, streak_days={stats.streak_days}')
-        print(f'   current_language={stats.current_language}, level={stats.level}')
-        serializer = UserStatsSerializer(stats)
-        print(f'   Serialized data: {serializer.data}\n')
-        return Response(serializer.data)
+        stats, _ = UserStats.objects.get_or_create(user=request.user)
+        return Response(UserStatsSerializer(stats).data)
 
     def post(self, request):
-        stats, created = UserStats.objects.get_or_create(user=request.user)
+        points = request.data.get('points_earned', 0)
+        # bool is a subclass of int, so it is rejected explicitly
+        if isinstance(points, bool) or not isinstance(points, int) or not 0 <= points <= MAX_POINTS_PER_REQUEST:
+            return Response(
+                {'points_earned': f'Целое число от 0 до {MAX_POINTS_PER_REQUEST}.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
-        if 'points_earned' in request.data:
-            stats.total_points += request.data['points_earned']
-        if 'completed_lesson' in request.data and request.data['completed_lesson']:
-            stats.completed_lessons += 1
-        if 'completed_test' in request.data and request.data['completed_test']:
-            stats.completed_tests += 1
-
+        stats, _ = UserStats.objects.get_or_create(user=request.user)
+        # F() expressions keep counters correct when two requests arrive at once
+        stats.total_points = F('total_points') + points
+        if request.data.get('completed_lesson'):
+            stats.completed_lessons = F('completed_lessons') + 1
+        if request.data.get('completed_test'):
+            stats.completed_tests = F('completed_tests') + 1
         stats.save()
-        serializer = UserStatsSerializer(stats)
-        return Response(serializer.data)
+        stats.refresh_from_db()
+        return Response(UserStatsSerializer(stats).data)
 
 class UserPreferencesView(APIView):
     permission_classes = [permissions.IsAuthenticated]

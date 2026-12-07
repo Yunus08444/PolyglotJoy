@@ -6,7 +6,6 @@ def create_stats_for_existing_users(apps, schema_editor):
 
     for user in User.objects.all():
         UserStats.objects.get_or_create(user=user)
-    print(f"✅ Created UserStats for {User.objects.count()} users")
 
 def reverse(apps, schema_editor):
     pass

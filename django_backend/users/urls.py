@@ -1,14 +1,15 @@
 from django.urls import path
+
 from .views import (
-    UserRegisterView,
     CurrentUserView,
     LanguageTestListView,
     LanguageTestQuestionsView,
-    UserStatsView,
-    UserPreferencesView,
-    LessonListView,
     LessonCompleteView,
     LessonExercisesView,
+    LessonListView,
+    UserPreferencesView,
+    UserRegisterView,
+    UserStatsView,
 )
 
 urlpatterns = [

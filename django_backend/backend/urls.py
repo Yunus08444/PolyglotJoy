@@ -1,13 +1,14 @@
-from django.contrib import admin
-from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from django.contrib import admin
+from django.urls import include, path
+from django.views.generic import RedirectView
 from rest_framework_simplejwt.views import TokenRefreshView
+
 from users.token_views import EmailTokenObtainPairView
-from django.views.generic import RedirectView  
 
 urlpatterns = [
-    path('', RedirectView.as_view(url='/admin/')), 
+    path('', RedirectView.as_view(url='/admin/')),
     path('admin/', admin.site.urls),
     path('api/', include('users.urls')),
     path('api/token/', EmailTokenObtainPairView.as_view(), name='token_obtain_pair'),

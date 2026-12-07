@@ -1,5 +1,7 @@
 # PolyglotJoy
 
+[![CI](https://github.com/Yunus08444/PolyglotJoy/actions/workflows/ci.yml/badge.svg)](https://github.com/Yunus08444/PolyglotJoy/actions/workflows/ci.yml)
+
 Mobile app for learning languages: short lessons with exercises, language tests with instant results,
 and a personal profile with progress stats. Flutter client + Django REST API backend.
 
@@ -74,7 +76,8 @@ python -m venv .venv
 # source .venv/bin/activate     # macOS / Linux
 pip install -r requirements.txt
 python manage.py migrate
-python manage.py createsuperuser   # to add lessons and tests in /admin
+python manage.py load_lessons      # creates the 8 lessons whose exercises live in users/lesson_content.py
+python manage.py createsuperuser   # optional: to add tests in /admin
 python manage.py runserver
 ```
 
@@ -88,6 +91,33 @@ flutter pub get
 flutter run
 ```
 
+### Configuration
+
+Development works without any settings. On a server set:
+
+| Variable | Purpose |
+|---|---|
+| `DJANGO_DEBUG` | `false` in production |
+| `DJANGO_SECRET_KEY` | required when debug is off |
+| `DJANGO_ALLOWED_HOSTS` | comma-separated host names |
+| `DJANGO_CORS_ALLOWED_ORIGINS` | only needed for a web build of the app |
+
+## Tests
+
+```bash
+cd django_backend
+python manage.py test        # 25 API tests: auth, profile, stats, lessons, tests
+
+cd ..
+flutter analyze
+flutter test                 # model parsing tests
+```
+
+The backend tests cover registration and validation, JWT login by username or email and token
+refresh, protected endpoints, progress updates (including rejected values), lesson completion
+counted once, exercise rotation without repeats, and building tests from lesson content.
+GitHub Actions runs ruff, the Django tests, `flutter analyze` and `flutter test` on every push.
+
 ## Team
 
 | | Main contributions |
@@ -97,6 +127,6 @@ flutter run
 
 ## Possible improvements
 
-- Move `SECRET_KEY`, `DEBUG` and allowed hosts to environment variables before deploying
 - PostgreSQL and Docker for production
-- More automated tests for the API
+- Check test answers on the server instead of sending `correct_index` to the client
+- Widget tests for the main screens

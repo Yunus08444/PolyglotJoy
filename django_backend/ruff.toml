@@ -1,0 +1,9 @@
+line-length = 120
+extend-exclude = ["*/migrations/*"]
+
+[lint]
+select = ["E", "F", "W", "I"]
+
+[lint.per-file-ignores]
+"update_data.py" = ["E402"]  # standalone script: django.setup() must run before model imports
+"users/lesson_content.py" = ["E501"]  # lesson texts

@@ -1,11 +1,14 @@
 import os
+
 import django
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'backend.settings')
 django.setup()
 
 from django.contrib.auth.models import User
+
 from users.models import LanguageTest, Question
+
 
 def update_sample_data():
     # Получить тестового пользователя

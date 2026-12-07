@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth import get_user_model
-from .models import LanguageTest, Question, UserLessonExerciseHistory, UserStats, UserProfile
+
+from .models import LanguageTest, Question, UserLessonExerciseHistory, UserProfile, UserStats
 
 User = get_user_model()
 
