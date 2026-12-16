@@ -14,12 +14,14 @@ from .models import (
     UserLessonExerciseHistory,
     UserProfile,
     UserStats,
+    UserTestCompletion,
 )
 from .serializers import LessonSerializer, UserRegisterSerializer, UserSerializer, UserStatsSerializer
 from .test_serializers import LanguageTestSerializer, QuestionSerializer
 
 # One answer is worth a few points; a larger value means a broken or forged request
 MAX_POINTS_PER_REQUEST = 1000
+POINTS_PER_CORRECT_ANSWER = 10
 
 
 def get_rotating_lesson_exercises(*, user, lesson, limit):
@@ -207,6 +209,48 @@ class LanguageTestQuestionsView(APIView):
             })
 
         return Response(questions)
+
+class LanguageTestCompleteView(APIView):
+    """Save a finished test: the best score per test, counted once in the stats.
+
+    Points are given only for answers above the previous best, so retaking
+    the same test cannot be used to collect points.
+    """
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request, test_id):
+        test = LanguageTest.objects.filter(id=test_id).first()
+        if test is None:
+            return Response({'error': 'Тест не найден'}, status=status.HTTP_404_NOT_FOUND)
+
+        total = test.questions.count()
+        correct = request.data.get('correct')
+        if isinstance(correct, bool) or not isinstance(correct, int) or not 0 <= correct <= total:
+            return Response({'correct': f'Целое число от 0 до {total}.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        completion, first_time = UserTestCompletion.objects.get_or_create(
+            user=request.user, test=test, defaults={'score': 0},
+        )
+        improvement = max(0, correct - completion.score)
+        if improvement:
+            completion.score = correct
+            completion.save(update_fields=['score'])
+
+        stats, _ = UserStats.objects.get_or_create(user=request.user)
+        stats.total_points = F('total_points') + improvement * POINTS_PER_CORRECT_ANSWER
+        if first_time:
+            stats.completed_tests = F('completed_tests') + 1
+        stats.save()
+        stats.refresh_from_db()
+
+        return Response({
+            'best_score': completion.score,
+            'total': total,
+            'points_earned': improvement * POINTS_PER_CORRECT_ANSWER,
+            'stats': UserStatsSerializer(stats).data,
+        })
+
 
 class UserStatsView(APIView):
     permission_classes = [permissions.IsAuthenticated]

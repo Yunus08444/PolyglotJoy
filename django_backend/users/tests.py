@@ -268,6 +268,50 @@ class LanguageTestTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
 
+
+class TestCompletionTests(APITestCase):
+    def setUp(self):
+        self.user = make_user()
+        self.client.force_authenticate(self.user)
+        self.test = LanguageTest.objects.create(title='Глаголы', created_by=self.user)
+        for word in ['go', 'see', 'eat', 'run']:
+            Question.objects.create(test=self.test, text=word, answers=['a', 'b'], correct_index=0)
+        self.url = f'/api/tests/{self.test.id}/complete/'
+
+    def complete(self, correct):
+        return self.client.post(self.url, {'correct': correct}, format='json')
+
+    def test_first_result_counts_the_test_and_gives_points(self):
+        response = self.complete(3)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['points_earned'], 30)
+        self.assertEqual(response.data['stats']['completed_tests'], 1)
+        self.assertEqual(response.data['stats']['total_points'], 30)
+
+    def test_retake_gives_points_only_for_improvement(self):
+        self.complete(3)
+        worse = self.complete(1)
+        better = self.complete(4)
+
+        self.assertEqual(worse.data['points_earned'], 0)
+        self.assertEqual(better.data['points_earned'], 10)
+        self.assertEqual(better.data['best_score'], 4)
+        self.assertEqual(better.data['stats']['completed_tests'], 1)
+        self.assertEqual(better.data['stats']['total_points'], 40)
+
+    def test_score_above_question_count_is_rejected(self):
+        for value in [5, -1, True, '3']:
+            self.assertEqual(self.complete(value).status_code, status.HTTP_400_BAD_REQUEST, value)
+
+    def test_unknown_test(self):
+        response = self.client.post('/api/tests/9999/complete/', {'correct': 1}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_login_required(self):
+        self.client.force_authenticate(None)
+        self.assertEqual(self.complete(1).status_code, status.HTTP_401_UNAUTHORIZED)
+
 class DemoDataTests(APITestCase):
     def test_load_demo_data_creates_everything_once(self):
         for _ in range(2):
