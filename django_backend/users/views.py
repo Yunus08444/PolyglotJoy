@@ -109,10 +109,11 @@ class LessonCompleteView(APIView):
             lesson=lesson
         )
 
+        stats, _ = UserStats.objects.get_or_create(user=request.user)
+        stats.record_activity()
         if created:
-            stats, _ = UserStats.objects.get_or_create(user=request.user)
             stats.completed_lessons = F('completed_lessons') + 1
-            stats.save(update_fields=['completed_lessons', 'updated_at'])
+        stats.save()
 
         return Response({'completed': True, 'lesson': LessonSerializer(lesson, context={'request': request}).data})
 
@@ -238,6 +239,7 @@ class LanguageTestCompleteView(APIView):
             completion.save(update_fields=['score'])
 
         stats, _ = UserStats.objects.get_or_create(user=request.user)
+        stats.record_activity()
         stats.total_points = F('total_points') + improvement * POINTS_PER_CORRECT_ANSWER
         if first_time:
             stats.completed_tests = F('completed_tests') + 1

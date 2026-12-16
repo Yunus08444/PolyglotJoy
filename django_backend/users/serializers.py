@@ -66,9 +66,14 @@ class LessonSerializer(serializers.ModelSerializer):
         return False
 
 class UserStatsSerializer(serializers.ModelSerializer):
+    streak_days = serializers.SerializerMethodField()
+
     class Meta:
         model = UserStats
         fields = (
             'completed_tests', 'completed_lessons', 'total_points',
             'streak_days', 'current_language', 'level'
         )
+
+    def get_streak_days(self, obj):
+        return obj.current_streak()

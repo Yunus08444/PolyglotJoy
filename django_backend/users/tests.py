@@ -1,3 +1,4 @@
+from datetime import date, timedelta
 from io import StringIO
 
 from django.contrib.auth import get_user_model
@@ -311,6 +312,57 @@ class TestCompletionTests(APITestCase):
     def test_login_required(self):
         self.client.force_authenticate(None)
         self.assertEqual(self.complete(1).status_code, status.HTTP_401_UNAUTHORIZED)
+
+class StreakTests(APITestCase):
+    """A day of study extends the streak, a missed day starts it over."""
+
+    TODAY = date(2026, 12, 16)
+
+    def setUp(self):
+        self.stats = make_user().stats
+
+    def test_first_activity_starts_a_streak(self):
+        self.stats.record_activity(self.TODAY)
+
+        self.assertEqual(self.stats.streak_days, 1)
+        self.assertEqual(self.stats.current_streak(self.TODAY), 1)
+
+    def test_second_activity_on_the_same_day_changes_nothing(self):
+        self.stats.record_activity(self.TODAY)
+        self.stats.record_activity(self.TODAY)
+
+        self.assertEqual(self.stats.streak_days, 1)
+
+    def test_next_day_extends_the_streak(self):
+        for offset in range(3):
+            self.stats.record_activity(self.TODAY + timedelta(days=offset))
+
+        self.assertEqual(self.stats.streak_days, 3)
+
+    def test_missed_day_restarts_the_streak(self):
+        self.stats.record_activity(self.TODAY)
+        self.stats.record_activity(self.TODAY + timedelta(days=1))
+        self.stats.record_activity(self.TODAY + timedelta(days=3))
+
+        self.assertEqual(self.stats.streak_days, 1)
+
+    def test_shown_streak_drops_to_zero_after_a_missed_day(self):
+        self.stats.record_activity(self.TODAY)
+
+        self.assertEqual(self.stats.current_streak(self.TODAY + timedelta(days=1)), 1)
+        self.assertEqual(self.stats.current_streak(self.TODAY + timedelta(days=2)), 0)
+
+    def test_completing_a_lesson_counts_as_activity(self):
+        call_command('load_lessons', stdout=StringIO())
+        self.client.force_authenticate(self.stats.user)
+        lesson = Lesson.objects.get(title=FIRST_LESSON)
+
+        self.client.post(f'/api/lessons/{lesson.id}/complete/')
+        response = self.client.get('/api/users/me/stats/')
+
+        self.assertEqual(response.data['streak_days'], 1)
+        self.assertEqual(response.data['completed_lessons'], 1)
+
 
 class DemoDataTests(APITestCase):
     def test_load_demo_data_creates_everything_once(self):
