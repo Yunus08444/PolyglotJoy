@@ -53,6 +53,7 @@ class _TestQuestionPageState extends State<TestQuestionPage> {
         elevation: 0,
         backgroundColor: Colors.transparent,
         foregroundColor: const Color(0xFF1A2C3E),
+        iconTheme: const IconThemeData(color: Color(0xFF1A2C3E)),
         title: Consumer<TestProvider>(
           builder: (context, tests, _) {
             final total = tests.currentQuestions.length;

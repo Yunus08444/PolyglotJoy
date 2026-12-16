@@ -11,6 +11,8 @@ class TestProvider extends ChangeNotifier {
   List<Question> _currentQuestions = [];
   int _currentQuestionIndex = 0;
   int _correctAnswers = 0;
+  int? _currentTestId;
+  int? _pointsEarned;
   String? _error;
 
   TestProvider({TestService? testService})
@@ -22,6 +24,9 @@ class TestProvider extends ChangeNotifier {
   int get currentQuestionIndex => _currentQuestionIndex;
   int get correctAnswers => _correctAnswers;
   String? get error => _error;
+
+  /// Points the server gave for the finished test; null until it answers.
+  int? get pointsEarned => _pointsEarned;
   bool get isTestCompleted => _currentQuestionIndex >= _currentQuestions.length;
   Question? get currentQuestion =>
       _currentQuestions.isNotEmpty &&
@@ -56,8 +61,10 @@ class TestProvider extends ChangeNotifier {
     notifyListeners();
     try {
       _currentQuestions = await _testService.fetchQuestions(testId);
+      _currentTestId = testId;
       _currentQuestionIndex = 0;
       _correctAnswers = 0;
+      _pointsEarned = null;
     } catch (e) {
       _error = e.toString();
       _currentQuestions = [];
@@ -73,9 +80,24 @@ class TestProvider extends ChangeNotifier {
     }
     _currentQuestionIndex++;
     notifyListeners();
+    if (isTestCompleted) _submitResult();
+  }
+
+  Future<void> _submitResult() async {
+    final testId = _currentTestId;
+    if (testId == null) return;
+    try {
+      _pointsEarned = await _testService.completeTest(testId, _correctAnswers);
+      notifyListeners();
+    } catch (e) {
+      // The result screen still works offline; the score is just not saved
+      debugPrint('Could not save the test result: $e');
+    }
   }
 
   void resetTest() {
+    _currentTestId = null;
+    _pointsEarned = null;
     _currentQuestions = [];
     _currentQuestionIndex = 0;
     _correctAnswers = 0;

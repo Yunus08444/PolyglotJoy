@@ -141,6 +141,28 @@ class TestService {
     }
   }
 
+  /// Saves a finished test; returns the points earned for this attempt.
+  Future<int> completeTest(int testId, int correct) async {
+    Future<int> doPost() async {
+      final token = await _authService.getToken();
+      final response = await _client.dio.post(
+        '/tests/$testId/complete/',
+        data: {'correct': correct},
+        options: Options(headers: {'Authorization': 'Bearer $token'}),
+      );
+      return (response.data as Map<String, dynamic>)['points_earned'] as int;
+    }
+
+    try {
+      return await doPost();
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401 && await _authService.refreshToken()) {
+        return await doPost();
+      }
+      rethrow;
+    }
+  }
+
   /// Logout helper to clear stored tokens (used when API returns 401)
   Future<void> logout() async {
     await _authService.logout();

@@ -13,7 +13,10 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
-    final userName = auth.user?.username ?? 'Пользователь';
+    final firstName = auth.user?.firstName?.trim() ?? '';
+    final userName = firstName.isNotEmpty
+        ? firstName
+        : auth.user?.username ?? 'Пользователь';
 
     return Scaffold(
       body: Container(
