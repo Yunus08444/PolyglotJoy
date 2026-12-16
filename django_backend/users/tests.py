@@ -266,3 +266,33 @@ class LanguageTestTests(APITestCase):
         response = self.client.get('/api/tests/9999/questions/')
 
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+
+class DemoDataTests(APITestCase):
+    def test_load_demo_data_creates_everything_once(self):
+        for _ in range(2):
+            call_command('load_demo_data', stdout=StringIO())
+        self.assertEqual(Lesson.objects.count(), len(LESSON_EXERCISES))
+        self.assertEqual(LanguageTest.objects.count(), 3)
+        self.assertEqual(User.objects.filter(username='demo').count(), 1)
+        for question in Question.objects.all():
+            self.assertEqual(len(question.answers), 4)
+            self.assertLess(question.correct_index, 4)
+
+    def test_correct_answers_are_not_always_first(self):
+        call_command('load_demo_data', stdout=StringIO())
+        positions = set(Question.objects.values_list('correct_index', flat=True))
+        self.assertGreater(len(positions), 1)
+
+    def test_demo_account_can_log_in(self):
+        call_command('load_demo_data', stdout=StringIO())
+        response = self.client.post(
+            '/api/token/', {'username': 'demo@polyglotjoy.app', 'password': 'polyglot-demo'}, format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn('access', response.data)
+
+    def test_health_check(self):
+        response = self.client.get('/health/')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.json(), {'status': 'ok'})

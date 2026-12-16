@@ -1,11 +1,22 @@
 # PolyglotJoy
 
 [![CI](https://github.com/Yunus08444/PolyglotJoy/actions/workflows/ci.yml/badge.svg)](https://github.com/Yunus08444/PolyglotJoy/actions/workflows/ci.yml)
+[![Deploy web demo](https://github.com/Yunus08444/PolyglotJoy/actions/workflows/deploy-web.yml/badge.svg)](https://github.com/Yunus08444/PolyglotJoy/actions/workflows/deploy-web.yml)
 
 Mobile app for learning languages: short lessons with exercises, language tests with instant results,
 and a personal profile with progress stats. Flutter client + Django REST API backend.
 
 Team project made by two students.
+
+## Live demo
+
+**[yunus08444.github.io/PolyglotJoy](https://yunus08444.github.io/PolyglotJoy/)** — the web build of the
+same Flutter app. Press **«Войти в демо-аккаунт»** on the login screen, no registration needed.
+
+- API: [polyglotjoy-api.onrender.com](https://polyglotjoy-api.onrender.com/health/) (Django on Render, free plan)
+- The free server sleeps when idle, so the first login can take up to a minute
+- The demo database is rebuilt on every restart: lessons, 3 tests and the demo account are loaded again,
+  and accounts you register there are temporary
 
 ## Features
 
@@ -76,19 +87,20 @@ python -m venv .venv
 # source .venv/bin/activate     # macOS / Linux
 pip install -r requirements.txt
 python manage.py migrate
-python manage.py load_lessons      # creates the 8 lessons whose exercises live in users/lesson_content.py
+python manage.py load_demo_data    # 8 lessons, 3 tests and the demo account (demo@polyglotjoy.app / polyglot-demo)
 python manage.py createsuperuser   # optional: to add tests in /admin
 python manage.py runserver
 ```
 
 ### Flutter app
 
-Set the server address in `lib/services/api/api_client.dart`
-(for the Android emulator: `http://10.0.2.2:8000/api`), then:
+The app talks to `http://127.0.0.1:8000/api` (`http://10.0.2.2:8000/api` on the Android emulator).
+Another server is passed at build time:
 
 ```bash
 flutter pub get
 flutter run
+flutter run -d chrome --dart-define=API_BASE_URL=https://polyglotjoy-api.onrender.com/api
 ```
 
 ### Configuration
@@ -101,12 +113,21 @@ Development works without any settings. On a server set:
 | `DJANGO_SECRET_KEY` | required when debug is off |
 | `DJANGO_ALLOWED_HOSTS` | comma-separated host names |
 | `DJANGO_CORS_ALLOWED_ORIGINS` | only needed for a web build of the app |
+| `DATABASE_URL` | e.g. a PostgreSQL URL; SQLite file when not set |
+| `SERVE_MEDIA` | `true` to let Django serve uploaded photos (demo without a file server) |
+
+### Deployment
+
+- `render.yaml` describes the API service; `start-render.sh` runs migrations and `load_demo_data`
+  before gunicorn. Static files are served by WhiteNoise.
+- `.github/workflows/deploy-web.yml` builds the Flutter web app on every push to `main`
+  and publishes it to GitHub Pages.
 
 ## Tests
 
 ```bash
 cd django_backend
-python manage.py test        # 25 API tests: auth, profile, stats, lessons, tests
+python manage.py test        # 29 API tests: auth, profile, stats, lessons, tests, demo data
 
 cd ..
 flutter analyze
@@ -127,6 +148,6 @@ GitHub Actions runs ruff, the Django tests, `flutter analyze` and `flutter test`
 
 ## Possible improvements
 
-- PostgreSQL and Docker for production
+- Docker for local development
 - Check test answers on the server instead of sending `correct_index` to the client
 - Widget tests for the main screens

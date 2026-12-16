@@ -42,40 +42,31 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
+  /// Public demo account created by `manage.py load_demo_data` on the server.
+  static const _demoEmail = String.fromEnvironment(
+    'DEMO_EMAIL',
+    defaultValue: 'demo@polyglotjoy.app',
+  );
+  static const _demoPassword = String.fromEnvironment(
+    'DEMO_PASSWORD',
+    defaultValue: 'polyglot-demo',
+  );
+
+  void _loginAsDemo() {
+    _emailController.text = _demoEmail;
+    _passwordController.text = _demoPassword;
+    _login();
+  }
+
   void _forgotPassword() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Восстановление пароля'),
-        content: const Text(
-          'Введите ваш email, и мы отправим инструкции по восстановлению пароля',
+    // Password reset by email needs a mail server, which the demo does not have
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Восстановление пароля по email пока не подключено. '
+          'Создайте новый аккаунт или войдите в демо-аккаунт.',
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Отмена'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Инструкции отправлены на ваш email'),
-                  backgroundColor: Color(0xFF58CC71),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF58CC71),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: const Text('Отправить'),
-          ),
-        ],
+        behavior: SnackBarBehavior.floating,
       ),
     );
   }
@@ -88,10 +79,7 @@ class _LoginPageState extends State<LoginPage> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF1CB0F6),
-              Color(0xFF1E6FA9),
-            ],
+            colors: [Color(0xFF1CB0F6), Color(0xFF1E6FA9)],
           ),
         ),
         child: SafeArea(
@@ -373,65 +361,23 @@ class _LoginPageState extends State<LoginPage> {
                         ],
                       ),
                       const SizedBox(height: 20),
-                      // Социальные кнопки
-                      Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: () {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Google вход в разработке'),
-                                    behavior: SnackBarBehavior.floating,
-                                  ),
-                                );
-                              },
-                              icon: Icon(
-                                Icons.g_mobiledata,
-                                color: Colors.red.shade700,
-                                size: 22,
-                              ),
-                              label: const Text('Google'),
-                              style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 12,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                side: BorderSide(color: Colors.grey.shade300),
-                              ),
+                      // Демо-аккаунт: войти без регистрации
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          key: const Key('demo-login'),
+                          onPressed: _loginAsDemo,
+                          icon: const Icon(Icons.play_circle_outline),
+                          label: const Text('Войти в демо-аккаунт'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFF6366F1),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
                             ),
+                            side: const BorderSide(color: Color(0xFF6366F1)),
                           ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: () {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Apple вход в разработке'),
-                                    behavior: SnackBarBehavior.floating,
-                                  ),
-                                );
-                              },
-                              icon: Icon(
-                                Icons.apple,
-                                color: Colors.grey.shade800,
-                                size: 22,
-                              ),
-                              label: const Text('Apple'),
-                              style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 12,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                side: BorderSide(color: Colors.grey.shade300),
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                       const SizedBox(height: 20),
                       // Ссылка на регистрацию

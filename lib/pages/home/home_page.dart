@@ -65,6 +65,19 @@ class _HomePageState extends State<HomePage> {
                                   Navigator.pushNamed(context, '/lessons'),
                             ),
                             _FeatureCard(
+                              icon: Icons.quiz_rounded,
+                              title: 'Тесты',
+                              subtitle: 'Проверка знаний',
+                              description: 'Слова, глаголы и фразы для поездок',
+                              gradient: const LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [Color(0xFFF7971E), Color(0xFFFF6A3D)],
+                              ),
+                              onTap: () =>
+                                  Navigator.pushNamed(context, '/tests'),
+                            ),
+                            _FeatureCard(
                               icon: Icons.settings_suggest_rounded,
                               title: 'Настройки',
                               subtitle: 'Персонализация',
@@ -130,7 +143,7 @@ class _HomePageState extends State<HomePage> {
                 Icon(Icons.stars_rounded, size: 14, color: Colors.amber),
                 SizedBox(width: 4),
                 Text(
-                  '2 раздела доступно',
+                  '3 раздела доступно',
                   style: TextStyle(
                     fontSize: 11,
                     color: Colors.white70,
@@ -278,6 +291,11 @@ class _HomePageState extends State<HomePage> {
             label: 'Уроки',
           ),
           BottomNavigationBarItem(
+            icon: Icon(Icons.quiz_outlined),
+            activeIcon: Icon(Icons.quiz_rounded),
+            label: 'Тесты',
+          ),
+          BottomNavigationBarItem(
             icon: Icon(Icons.person_outline),
             activeIcon: Icon(Icons.person_rounded),
             label: 'Профиль',
@@ -291,6 +309,9 @@ class _HomePageState extends State<HomePage> {
               Navigator.pushNamed(context, '/lessons');
               break;
             case 2:
+              Navigator.pushNamed(context, '/tests');
+              break;
+            case 3:
               Navigator.pushNamed(context, '/profile');
               break;
           }

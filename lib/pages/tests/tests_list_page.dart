@@ -48,18 +48,6 @@ class _TestsListPageState extends State<TestsListPage> {
           ),
         ),
         centerTitle: false,
-        actions: [
-          Container(
-            margin: const EdgeInsets.only(right: 16),
-            child: IconButton(
-              onPressed: () {
-                // TODO: добавить поиск или фильтрацию
-              },
-              icon: const Icon(Icons.search_rounded),
-              splashRadius: 20,
-            ),
-          ),
-        ],
       ),
       body: Stack(
         children: [
@@ -380,51 +368,6 @@ class _TestsListPageState extends State<TestsListPage> {
                 ),
               );
             },
-          ),
-          Positioned(
-            top: 12,
-            right: 12,
-            child: Consumer<TestProvider>(
-              builder: (context, tests, _) {
-                return Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.6),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'count: ${context.read<TestProvider>().tests.length}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                        ),
-                      ),
-                      Text(
-                        'loading: ${context.read<TestProvider>().isLoading}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                        ),
-                      ),
-                      Text(
-                        'error: ${context.read<TestProvider>().error ?? "null"}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
           ),
         ],
       ),
