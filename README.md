@@ -1,7 +1,6 @@
 # PolyglotJoy
 
 [![CI](https://github.com/Yunus08444/PolyglotJoy/actions/workflows/ci.yml/badge.svg)](https://github.com/Yunus08444/PolyglotJoy/actions/workflows/ci.yml)
-[![Deploy web demo](https://github.com/Yunus08444/PolyglotJoy/actions/workflows/deploy-web.yml/badge.svg)](https://github.com/Yunus08444/PolyglotJoy/actions/workflows/deploy-web.yml)
 
 Mobile app for learning languages: short lessons with exercises, language tests with instant results,
 and a personal profile with progress stats. Flutter client + Django REST API backend.
@@ -10,7 +9,7 @@ Team project made by two students.
 
 ## Live demo
 
-**[yunus08444.github.io/PolyglotJoy](https://yunus08444.github.io/PolyglotJoy/)** — the web build of the
+**[polyglotjoy.onrender.com](https://polyglotjoy.onrender.com)** — the web build of the
 same Flutter app. Press **«Войти в демо-аккаунт»** on the login screen, no registration needed.
 
 - API: [polyglotjoy-api.onrender.com](https://polyglotjoy-api.onrender.com/health/) (Django on Render, free plan)
@@ -129,10 +128,10 @@ Development works without any settings. On a server set:
 
 ### Deployment
 
-- `render.yaml` describes the API service; `start-render.sh` runs migrations and `load_demo_data`
+- `render.yaml` describes the API service and the web app; `start-render.sh` runs migrations and `load_demo_data`
   before gunicorn. Static files are served by WhiteNoise.
-- `.github/workflows/deploy-web.yml` builds the Flutter web app on every push to `main`
-  and publishes it to GitHub Pages.
+- The same blueprint has a static site: `scripts/build-web.sh` installs the pinned Flutter SDK
+  and builds the web app with the API address in `API_BASE_URL`. Render redeploys both on every push.
 
 ## Tests
 

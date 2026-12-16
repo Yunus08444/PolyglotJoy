@@ -1,4 +1,5 @@
 services:
+  # Django REST API
   - type: web
     name: polyglotjoy-api
     runtime: python
@@ -16,6 +17,20 @@ services:
       - key: DJANGO_SECRET_KEY
         generateValue: true
       - key: DJANGO_CORS_ALLOWED_ORIGINS
-        value: https://yunus08444.github.io
+        value: https://polyglotjoy.onrender.com
       - key: SERVE_MEDIA
         value: "true"
+
+  # Flutter web build of the app
+  - type: web
+    name: polyglotjoy
+    runtime: static
+    buildCommand: sh scripts/build-web.sh
+    staticPublishPath: build/web
+    envVars:
+      - key: API_BASE_URL
+        value: https://polyglotjoy-api.onrender.com/api
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: no-cache
