@@ -17,7 +17,7 @@ class _TestQuestionPageState extends State<TestQuestionPage> {
   void initState() {
     super.initState();
 
-    // ✅ безопасный вызов после build
+    // Load after the first frame: notifying listeners during build is not allowed
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_loaded) {
         _loaded = true;
@@ -25,12 +25,6 @@ class _TestQuestionPageState extends State<TestQuestionPage> {
         context.read<TestProvider>().loadQuestions(testId);
       }
     });
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // ❌ оставили пустым (убрали вызов)
   }
 
   void _next() {

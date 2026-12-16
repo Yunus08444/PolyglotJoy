@@ -1,5 +1,8 @@
+from datetime import date, timedelta
+
 from django.contrib.auth import get_user_model
 from django.db import models
+from django.utils import timezone
 
 User = get_user_model()
 
@@ -84,6 +87,7 @@ class UserStats(models.Model):
     completed_lessons = models.IntegerField(default=0)
     total_points = models.IntegerField(default=0)
     streak_days = models.IntegerField(default=0)
+    last_activity_date = models.DateField(null=True, blank=True)
     current_language = models.CharField(max_length=50, default='Английский')
     learning_language = models.CharField(max_length=50, default='English')
     level = models.CharField(max_length=50, default='Средний (B1)')
@@ -92,3 +96,21 @@ class UserStats(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - Stats"
+
+    def record_activity(self, today: date | None = None) -> None:
+        """Count a day of study: the next day extends the streak, a gap restarts it."""
+        today = today or timezone.localdate()
+        if self.last_activity_date == today:
+            return
+        if self.last_activity_date == today - timedelta(days=1):
+            self.streak_days += 1
+        else:
+            self.streak_days = 1
+        self.last_activity_date = today
+
+    def current_streak(self, today: date | None = None) -> int:
+        """The streak as of today: zero once a whole day has been missed."""
+        today = today or timezone.localdate()
+        if self.last_activity_date is None or self.last_activity_date < today - timedelta(days=1):
+            return 0
+        return self.streak_days

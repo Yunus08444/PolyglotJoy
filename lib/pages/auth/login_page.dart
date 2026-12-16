@@ -87,7 +87,7 @@ class _LoginPageState extends State<LoginPage> {
             child: Column(
               children: [
                 const SizedBox(height: 40),
-                // Маскот или логотип
+                // App logo
                 TweenAnimationBuilder(
                   duration: const Duration(milliseconds: 800),
                   tween: Tween<double>(begin: 0, end: 1),
@@ -95,22 +95,17 @@ class _LoginPageState extends State<LoginPage> {
                   builder: (context, value, child) {
                     return Transform.scale(scale: value, child: child);
                   },
-                  child: Image.asset(
-                    'assets/duo_icon.png',
+                  child: Container(
                     height: 120,
                     width: 120,
-                    errorBuilder: (context, error, stackTrace) => Container(
-                      height: 120,
-                      width: 120,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.2),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.auto_stories,
-                        size: 60,
-                        color: Colors.white,
-                      ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.2),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.auto_stories,
+                      size: 60,
+                      color: Colors.white,
                     ),
                   ),
                 ),

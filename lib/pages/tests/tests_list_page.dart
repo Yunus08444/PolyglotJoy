@@ -16,19 +16,13 @@ class _TestsListPageState extends State<TestsListPage> {
   void initState() {
     super.initState();
 
-    // ✅ ДОБАВИЛИ: безопасный вызов после build
+    // Load after the first frame: notifying listeners during build is not allowed
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_loaded) {
         _loaded = true;
         context.read<TestProvider>().loadTests();
       }
     });
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // ❌ УБРАЛИ вызов loadTests отсюда (оставили метод, но без логики)
   }
 
   @override

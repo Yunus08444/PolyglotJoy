@@ -64,17 +64,13 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      debugPrint('Начинаю логин с: $email');
       await _authService.login(email, password);
-      debugPrint('JWT токен получен');
 
       final profile = await _authService.getCurrentUser();
       if (profile != null && profile.isNotEmpty) {
-        debugPrint('Профиль получен: $profile');
         _user = User.fromJson(profile);
         _isAuthenticated = true;
       } else {
-        debugPrint('Профиль пуст');
         _error = 'Не удалось получить профиль';
         _isAuthenticated = false;
       }
@@ -100,7 +96,6 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      debugPrint('Начинаю регистрацию: $username, $email');
       await _authService.register(
         username,
         email,
@@ -108,7 +103,6 @@ class AuthProvider extends ChangeNotifier {
         firstName: firstName,
         lastName: lastName,
       );
-      debugPrint('Регистрация успешна, начинаю логин');
 
       await login(email, password);
     } catch (e) {

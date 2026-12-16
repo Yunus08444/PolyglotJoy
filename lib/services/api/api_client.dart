@@ -29,33 +29,16 @@ class ApiClient {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
-          debugPrint('📤 API Request: ${options.method} ${options.path}');
-          final authHeader = options.headers['Authorization']?.toString() ?? '';
-          final masked = authHeader.replaceAll(
-            RegExp(r'Bearer\s+\S{6,}'),
-            'Bearer ****',
-          );
-          debugPrint(
-            'Auth header: present=${authHeader.isNotEmpty} value=$masked',
-          );
           if (_authToken != null && _authToken!.isNotEmpty) {
             options.headers['Authorization'] = 'Bearer $_authToken';
-            debugPrint('✅ Added Bearer token from ApiClient');
           }
           return handler.next(options);
         },
 
-        onResponse: (response, handler) {
-          debugPrint(
-            '✅ API Response: ${response.statusCode} ${response.requestOptions.path}',
-          );
-          return handler.next(response);
-        },
         onError: (error, handler) async {
           final req = error.requestOptions;
           final status = error.response?.statusCode;
-          debugPrint('❌ API Error: $status ${req.path}');
-          debugPrint('   Error: ${error.message}');
+          debugPrint('API error: $status ${req.path}');
 
           // Do not attempt to refresh token for refresh endpoint itself
           if (status == 401 &&
