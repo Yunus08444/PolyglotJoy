@@ -18,6 +18,14 @@ same Flutter app. Press **«Войти в демо-аккаунт»** on the log
 - The demo database is rebuilt on every restart: lessons, 3 tests and the demo account are loaded again,
   and accounts you register there are temporary
 
+| Login | Home | Lesson |
+|---|---|---|
+| ![Login](docs/screenshots/login.png) | ![Home](docs/screenshots/home.png) | ![Lesson](docs/screenshots/lesson.png) |
+
+| Test question | Result | Profile |
+|---|---|---|
+| ![Question](docs/screenshots/question.png) | ![Result](docs/screenshots/result.png) | ![Profile](docs/screenshots/profile.png) |
+
 ## Features
 
 - Registration and login with JWT (by email or username)
@@ -27,6 +35,7 @@ same Flutter app. Press **«Войти в демо-аккаунт»** on the log
 - Onboarding, home screen, lessons list and lesson detail with exercises
 - Exercise history on the server, so a user does not get the same exercises again
 - Language tests: list of tests, questions one by one, result screen with score
+- Test results saved on the server: best score per test, points only for beating your previous best
 - Profile with photo upload and stats: completed lessons and tests, points, streak, level
 - User preferences (native / learning language, level)
 - Lesson and test content managed from the Django admin panel
@@ -75,6 +84,8 @@ django_backend/
 | POST | `/api/lessons/<id>/complete/` | Mark lesson as completed |
 | GET | `/api/tests/` | Tests list |
 | GET | `/api/tests/<id>/questions/` | Questions of a test |
+| POST | `/api/tests/<id>/complete/` | Save a result (`{"correct": 12}`), returns points earned |
+| GET | `/health/` | Health check for the hosting platform |
 
 ## Getting started
 
@@ -127,7 +138,7 @@ Development works without any settings. On a server set:
 
 ```bash
 cd django_backend
-python manage.py test        # 29 API tests: auth, profile, stats, lessons, tests, demo data
+python manage.py test        # 34 API tests: auth, profile, stats, lessons, tests, results, demo data
 
 cd ..
 flutter analyze
