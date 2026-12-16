@@ -13,6 +13,7 @@ class ResultPage extends StatelessWidget {
         elevation: 0,
         backgroundColor: Colors.transparent,
         foregroundColor: const Color(0xFF1A2C3E),
+        iconTheme: const IconThemeData(color: Color(0xFF1A2C3E)),
         title: const Text(
           'Результаты теста',
           style: TextStyle(
@@ -133,6 +134,19 @@ class ResultPage extends StatelessWidget {
                               ),
                               textAlign: TextAlign.center,
                             ),
+                            if (tests.pointsEarned != null) ...[
+                              const SizedBox(height: 8),
+                              Text(
+                                tests.pointsEarned! > 0
+                                    ? '+${tests.pointsEarned} очков'
+                                    : 'Лучший результат уже сохранён',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                  color: mainColor,
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),

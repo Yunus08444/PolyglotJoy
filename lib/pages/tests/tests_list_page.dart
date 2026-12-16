@@ -39,6 +39,7 @@ class _TestsListPageState extends State<TestsListPage> {
         elevation: 0,
         backgroundColor: Colors.transparent,
         foregroundColor: const Color(0xFF1A2C3E),
+        iconTheme: const IconThemeData(color: Color(0xFF1A2C3E)),
         title: const Text(
           'Тесты',
           style: TextStyle(

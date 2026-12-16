@@ -2,6 +2,7 @@ from django.urls import path
 
 from .views import (
     CurrentUserView,
+    LanguageTestCompleteView,
     LanguageTestListView,
     LanguageTestQuestionsView,
     LessonCompleteView,
@@ -22,4 +23,5 @@ urlpatterns = [
     path('lessons/<int:lesson_id>/complete/', LessonCompleteView.as_view(), name='lesson-complete'),
     path('tests/', LanguageTestListView.as_view(), name='test-list'),
     path('tests/<int:test_id>/questions/', LanguageTestQuestionsView.as_view(), name='test-questions'),
+    path('tests/<int:test_id>/complete/', LanguageTestCompleteView.as_view(), name='test-complete'),
 ]
