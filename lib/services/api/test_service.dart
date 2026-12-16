@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import '../../models/test_model.dart';
 import '../../models/question_model.dart';
 import 'api_client.dart';
@@ -45,14 +44,6 @@ class TestService {
         } else {
           dataList = <dynamic>[];
         }
-
-        // Debug log to help diagnose empty responses
-        debugPrint(
-          '📦 fetchTests: status=${response.statusCode} path=${response.requestOptions.path} parsed=${dataList.length} type=${response.data.runtimeType}',
-        );
-        try {
-          debugPrint('📦 fetchTests: raw=${response.data}');
-        } catch (_) {}
 
         return dataList.map((item) {
           final map = item as Map<String, dynamic>;
@@ -109,13 +100,6 @@ class TestService {
         } else {
           dataList = <dynamic>[];
         }
-
-        debugPrint(
-          '📦 fetchQuestions: status=${response.statusCode} path=${response.requestOptions.path} parsed=${dataList.length} type=${response.data.runtimeType}',
-        );
-        try {
-          debugPrint('📦 fetchQuestions: raw=${response.data}');
-        } catch (_) {}
 
         return dataList.map((item) {
           final map = item as Map<String, dynamic>;

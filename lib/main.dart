@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'providers/auth_provider.dart';
+import 'providers/lesson_provider.dart';
+import 'providers/profile_provider.dart';
+import 'providers/settings_provider.dart';
 import 'providers/test_provider.dart';
 import 'routes/app_routes.dart';
 
@@ -17,6 +20,9 @@ class MyApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider()..tryAutoLogin()),
         ChangeNotifierProvider(create: (_) => TestProvider()),
+        ChangeNotifierProvider(create: (_) => LessonProvider()),
+        ChangeNotifierProvider(create: (_) => ProfileProvider()),
+        ChangeNotifierProvider(create: (_) => SettingsProvider()..load()),
       ],
       child: MaterialApp(
         title: 'PolyglotJoy',
@@ -79,6 +85,15 @@ class MyApp extends StatelessWidget {
             ),
             hintStyle: const TextStyle(color: Color(0xFF9CA3AF)),
           ),
+        ),
+        // Text size chosen in the settings scales every screen
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(
+              context.watch<SettingsProvider>().textSize.scale,
+            ),
+          ),
+          child: child!,
         ),
         initialRoute: '/',
         routes: AppRoutes.routes,

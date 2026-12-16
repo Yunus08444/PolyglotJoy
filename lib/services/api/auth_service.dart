@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -187,10 +186,7 @@ class AuthService {
       data['last_name'] = lastName;
     }
 
-    final response = await _client.dio.patch(
-      '/users/me/',
-      data: data,
-    );
+    final response = await _client.dio.patch('/users/me/', data: data);
 
     if (response.statusCode == 200) {
       return response.data as Map<String, dynamic>;
@@ -199,37 +195,22 @@ class AuthService {
     }
   }
 
-  Future<Map<String, dynamic>> uploadProfilePhoto(File imageFile) async {
+  /// Uploads a new profile photo; bytes work on every platform including web.
+  Future<Map<String, dynamic>> uploadProfilePhoto(
+    List<int> bytes,
+    String filename,
+  ) async {
     final token = await getToken();
     if (token == null || token.isEmpty) throw Exception('Не авторизован');
 
-    try {
-      final formData = FormData.fromMap({
-        'photo': await MultipartFile.fromFile(
-          imageFile.path,
-          filename: 'profile_photo.jpg',
-        ),
-      });
-
-      debugPrint('📤 Uploading photo with token: ${token.substring(0, 20)}...');
-
-      final response = await _client.dio.patch(
-        '/users/me/',
-        data: formData,
-      );
-
-      debugPrint('📸 Upload response status: ${response.statusCode}');
-      if (response.statusCode == 200) {
-        final data = response.data as Map<String, dynamic>;
-        debugPrint('📸 Photo upload response: $data');
-        return data;
-      } else {
-        throw Exception('Ошибка загрузки фото');
-      }
-    } catch (e) {
-      debugPrint('❌ Photo upload error: $e');
-      throw Exception('Ошибка загрузки фото: $e');
+    final formData = FormData.fromMap({
+      'photo': MultipartFile.fromBytes(bytes, filename: filename),
+    });
+    final response = await _client.dio.patch('/users/me/', data: formData);
+    if (response.statusCode == 200) {
+      return response.data as Map<String, dynamic>;
     }
+    throw Exception('Ошибка загрузки фото');
   }
 
   Future<Map<String, dynamic>> getUserStats() async {
@@ -240,7 +221,6 @@ class AuthService {
       final response = await _client.dio.get('/users/me/stats/');
 
       if (response.statusCode == 200) {
-        debugPrint('✅ Stats response: ${response.data}');
         return response.data as Map<String, dynamic>;
       } else {
         throw Exception('Ошибка получения статистики: ${response.statusCode}');
@@ -322,7 +302,6 @@ class AuthService {
       );
 
       if (response.statusCode == 200) {
-        debugPrint('✅ Lesson $lessonId completed');
         return response.data as Map<String, dynamic>;
       } else {
         throw Exception('Ошибка завершения урока');
