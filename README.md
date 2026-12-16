@@ -30,12 +30,15 @@ same Flutter app. Press **«Войти в демо-аккаунт»** on the log
 - Registration and login with JWT (by email or username)
 - Automatic access-token refresh: the API client catches `401`, refreshes the token once
   and replays all queued requests
-- Tokens stored in `flutter_secure_storage`, `Authorization` header masked in logs
+- Tokens stored in `flutter_secure_storage`; tokens, profiles and answers never go to the logs
 - Onboarding, home screen, lessons list and lesson detail with exercises
 - Exercise history on the server, so a user does not get the same exercises again
 - Language tests: list of tests, questions one by one, result screen with score
 - Test results saved on the server: best score per test, points only for beating your previous best
-- Profile with photo upload and stats: completed lessons and tests, points, streak, level
+- Profile with photo upload (works on the web too) and stats: completed lessons and tests, points, level
+- Daily streak counted on the server: studying the next day extends it, a missed day starts it over
+- Achievements for the streak, all lessons, 1000 points and 5 tests
+- Settings: text size for the whole app, saved on the device
 - User preferences (native / learning language, level)
 - Lesson and test content managed from the Django admin panel
 
@@ -57,16 +60,20 @@ Flutter app ──HTTP/JSON──▶ Django REST API ──▶ SQLite
 
 ```
 lib/
-├── pages/          # screens: auth, home, lessons, tests, profile, settings, onboarding
-├── providers/      # state (Provider): auth, tests
-├── services/api/   # Dio client with token refresh, auth and test services
-├── models/         # user, test, question
-├── components/     # reusable buttons, cards, inputs, dialogs
+├── pages/          # screens; each big screen keeps its parts in pages/<screen>/widgets/
+├── providers/      # state (Provider): auth, lessons, profile, tests, settings
+├── services/api/   # Dio client with token refresh; LessonApi and ProfileApi interfaces
+├── models/         # user, stats and achievements, lesson, exercise, test, question
+├── widgets/        # shared menu tiles, error view, choice sheet, logout dialog
+├── components/     # reusable buttons, cards, inputs
 └── routes/         # app routes
 django_backend/
 ├── backend/        # Django settings and root URLs
 └── users/          # models, serializers, API views, JWT views, admin
 ```
+
+Screens only draw state and call provider methods. Providers talk to the server through small
+interfaces (`LessonApi`, `ProfileApi`, `TestService`), so tests replace the server with a fake.
 
 ## API
 
@@ -131,22 +138,26 @@ Development works without any settings. On a server set:
 - `render.yaml` describes the API service and the web app; `start-render.sh` runs migrations and `load_demo_data`
   before gunicorn. Static files are served by WhiteNoise.
 - The same blueprint has a static site: `scripts/build-web.sh` installs the pinned Flutter SDK
-  and builds the web app with the API address in `API_BASE_URL`. Render redeploys both on every push.
+  and builds the web app with the API address in `API_BASE_URL`.
+- The blueprint was created from the public repository URL, so a new version is deployed with
+  **Manual Deploy** on each service (or connect the GitHub account in Render to deploy on every push).
 
 ## Tests
 
 ```bash
 cd django_backend
-python manage.py test        # 34 API tests: auth, profile, stats, lessons, tests, results, demo data
+python manage.py test        # 40 API tests: auth, profile, stats, streak, lessons, tests, results, demo data
 
 cd ..
 flutter analyze
-flutter test                 # model parsing tests
+flutter test                 # 28 tests: models, providers with fake APIs, lesson and settings screens
 ```
 
 The backend tests cover registration and validation, JWT login by username or email and token
 refresh, protected endpoints, progress updates (including rejected values), lesson completion
-counted once, exercise rotation without repeats, and building tests from lesson content.
+counted once, the daily streak, exercise rotation without repeats, and building tests from lesson content.
+The Flutter tests check the providers against fake servers (lesson scoring, saving test results once,
+profile saves that fail, settings kept between launches) and walk through a whole lesson on screen.
 GitHub Actions runs ruff, the Django tests, `flutter analyze` and `flutter test` on every push.
 
 ## Team
@@ -160,4 +171,4 @@ GitHub Actions runs ruff, the Django tests, `flutter analyze` and `flutter test`
 
 - Docker for local development
 - Check test answers on the server instead of sending `correct_index` to the client
-- Widget tests for the main screens
+- Widget tests for login and the profile screen
