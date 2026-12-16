@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: polyglotjoy-api
+    runtime: python
+    plan: free
+    region: frankfurt
+    rootDir: django_backend
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: sh start-render.sh
+    healthCheckPath: /health/
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.1"
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_CORS_ALLOWED_ORIGINS
+        value: https://yunus08444.github.io
+      - key: SERVE_MEDIA
+        value: "true"
