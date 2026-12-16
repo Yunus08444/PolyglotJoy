@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../splash/splash_page.dart';
 
 class OnboardingPage extends StatefulWidget {
   const OnboardingPage({super.key});
@@ -14,27 +17,27 @@ class _OnboardingPageState extends State<OnboardingPage> {
   final List<_OnboardingSlide> _slides = const [
     _OnboardingSlide(
       title: 'Привет!',
-      subtitle: 'Изучайте английский с удовольствием.',
+      subtitle: 'Учите английский по 10 минут в день.',
       icon: Icons.language,
-      gradient: [Color(0xFF3DDC97), Color(0xFF1DB954)],
+      gradient: [Color(0xFF818CF8), Color(0xFF6366F1)],
     ),
     _OnboardingSlide(
-      title: 'Выберите язык',
-      subtitle: 'Русский, английский и другие.',
-      icon: Icons.translate,
-      gradient: [Color(0xFF6EE7B7), Color(0xFF3DDC97)],
+      title: 'Уроки',
+      subtitle: 'Слова, фразы и упражнения от простого к сложному.',
+      icon: Icons.menu_book,
+      gradient: [Color(0xFF6366F1), Color(0xFF4F46E5)],
     ),
     _OnboardingSlide(
-      title: 'Пройдите тест',
-      subtitle: '50+ вопросов и прогресс-механики.',
+      title: 'Тесты',
+      subtitle: 'Проверьте себя и сразу увидите ошибки.',
       icon: Icons.quiz,
-      gradient: [Color(0xFF1EBE9D), Color(0xFF16AB8B)],
+      gradient: [Color(0xFF4F46E5), Color(0xFF4338CA)],
     ),
     _OnboardingSlide(
-      title: 'Начали!',
-      subtitle: 'Успех рядом: впереди много знаний.',
+      title: 'Прогресс',
+      subtitle: 'Очки, пройденные уроки и серия дней в профиле.',
       icon: Icons.emoji_events,
-      gradient: [Color(0xFF1DB954), Color(0xFF0E9766)],
+      gradient: [Color(0xFF4338CA), Color(0xFF3730A3)],
     ),
   ];
 
@@ -51,11 +54,16 @@ class _OnboardingPageState extends State<OnboardingPage> {
         curve: Curves.ease,
       );
     } else {
-      Navigator.pushReplacementNamed(context, '/login');
+      _finish();
     }
   }
 
-  void _skip() {
+  void _skip() => _finish();
+
+  Future<void> _finish() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(SplashPage.onboardingSeenKey, true);
+    if (!mounted) return;
     Navigator.pushReplacementNamed(context, '/login');
   }
 

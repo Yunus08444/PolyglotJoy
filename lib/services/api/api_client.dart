@@ -20,8 +20,9 @@ class ApiClient {
     _dio = Dio(
       BaseOptions(
         baseUrl: apiBaseUrl.isNotEmpty ? apiBaseUrl : _defaultBaseUrl,
-        connectTimeout: const Duration(seconds: 30),
-        receiveTimeout: const Duration(seconds: 30),
+        // A sleeping free-tier server needs up to a minute to wake up
+        connectTimeout: const Duration(seconds: 70),
+        receiveTimeout: const Duration(seconds: 70),
       ),
     );
 

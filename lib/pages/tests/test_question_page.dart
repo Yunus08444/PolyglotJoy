@@ -222,6 +222,7 @@ class _TestQuestionPageState extends State<TestQuestionPage> {
                               borderRadius: BorderRadius.circular(3),
                             ),
                             child: FractionallySizedBox(
+                              alignment: Alignment.centerLeft,
                               widthFactor:
                                   (tests.currentQuestionIndex + 1) /
                                   tests.currentQuestions.length,

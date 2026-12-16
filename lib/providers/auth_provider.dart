@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../models/user_model.dart';
 import '../services/api/auth_service.dart';
@@ -8,6 +10,7 @@ class AuthProvider extends ChangeNotifier {
   bool _isAuthenticated = false;
   User? _user;
   String? _error;
+  final Completer<void> _ready = Completer<void>();
 
   AuthProvider({AuthService? authService})
     : _authService = authService ?? AuthService();
@@ -16,6 +19,9 @@ class AuthProvider extends ChangeNotifier {
   bool get isAuthenticated => _isAuthenticated;
   User? get user => _user;
   String? get error => _error;
+
+  /// Completes after the first [tryAutoLogin], successful or not.
+  Future<void> get ready => _ready.future;
 
   Future<void> tryAutoLogin() async {
     _isLoading = true;
@@ -28,6 +34,7 @@ class AuthProvider extends ChangeNotifier {
         _isAuthenticated = false;
         _user = null;
         _isLoading = false;
+        if (!_ready.isCompleted) _ready.complete();
         notifyListeners();
         return;
       }
@@ -46,6 +53,7 @@ class AuthProvider extends ChangeNotifier {
       _user = null;
     } finally {
       _isLoading = false;
+      if (!_ready.isCompleted) _ready.complete();
       notifyListeners();
     }
   }

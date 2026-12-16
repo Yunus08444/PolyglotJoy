@@ -1,11 +1,11 @@
 {
-    "name": "polyglot",
-    "short_name": "polyglot",
+    "name": "PolyglotJoy",
+    "short_name": "PolyglotJoy",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Приложение для изучения английского: уроки, тесты и статистика.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

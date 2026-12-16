@@ -287,6 +287,24 @@ class _LessonDetailPageState extends State<LessonDetailPage> {
   int _currentIndex = 0;
   int _correctAnswers = 0;
   final List<int> _wrongIndexes = [];
+  final ScrollController _scroll = ScrollController();
+  bool _collapsed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(() {
+      // The header is 320 px tall; past ~250 px only the toolbar is visible
+      final collapsed = _scroll.hasClients && _scroll.offset > 250;
+      if (collapsed != _collapsed) setState(() => _collapsed = collapsed);
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   @override
   void didChangeDependencies() {
@@ -382,6 +400,7 @@ class _LessonDetailPageState extends State<LessonDetailPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FB),
       body: CustomScrollView(
+        controller: _scroll,
         slivers: [
           SliverAppBar(
             expandedHeight: 320,
@@ -410,23 +429,18 @@ class _LessonDetailPageState extends State<LessonDetailPage> {
                 onPressed: () => Navigator.pop(context),
               ),
             ),
-            flexibleSpace: FlexibleSpaceBar(
-              title: Text(
-                title,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 20,
-                  letterSpacing: -0.5,
-                  shadows: [
-                    Shadow(
-                      blurRadius: 12,
-                      color: Colors.black26,
-                      offset: Offset(0, 2),
+            // The big header already shows the title; repeat it only once the bar collapses
+            title: _collapsed
+                ? Text(
+                    title,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
                     ),
-                  ],
-                ),
-              ),
-              centerTitle: true,
+                  )
+                : null,
+            centerTitle: true,
+            flexibleSpace: FlexibleSpaceBar(
               background: Stack(
                 fit: StackFit.expand,
                 children: [
